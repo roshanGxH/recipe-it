@@ -1,17 +1,21 @@
 import React, { useState, useContext, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { AuthContext } from '../../context/AuthContext';
+import { useToast } from '../../context/useToast';
+import SafeImage from '../../components/ui/SafeImage';
+import { IoArrowBackOutline, IoImageOutline, IoTimeOutline } from 'react-icons/io5';
 
 const AddBlog = () => {
-  const { token, API_URL } = useContext(AuthContext);
+  const { token, loading: authLoading, API_URL } = useContext(AuthContext);
   const navigate = useNavigate();
+  const location = useLocation();
+  const toast = useToast();
 
-  // Redirect if not logged in
   useEffect(() => {
-    if (!token) {
-      navigate('/login');
+    if (!authLoading && !token) {
+      navigate('/login', { state: { from: location.pathname } });
     }
-  }, [token, navigate]);
+  }, [authLoading, token, navigate, location.pathname]);
 
   const [title, setTitle] = useState('');
   const [excerpt, setExcerpt] = useState('');
@@ -21,11 +25,14 @@ const AddBlog = () => {
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
+  const wordCount = content.trim() ? content.trim().split(/\s+/).length : 0;
+  const readMinutes = Math.max(1, Math.ceil(wordCount / 200));
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
 
-    if (!title || !excerpt || !content) {
+    if (!title.trim() || !excerpt.trim() || !content.trim()) {
       setError('Please fill in all required fields.');
       return;
     }
@@ -36,120 +43,164 @@ const AddBlog = () => {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`
+          Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify({
-          title,
-          excerpt,
-          content,
-          imageUrl
-        })
+          title: title.trim(),
+          excerpt: excerpt.trim(),
+          content: content.trim(),
+          imageUrl: imageUrl.trim(),
+        }),
       });
 
       const data = await response.json();
-      setSubmitting(false);
-
       if (data.success) {
+        toast.success('Article published to Culinary Resources!');
         navigate('/resources');
       } else {
         setError(data.message || 'Failed to submit article.');
       }
     } catch (err) {
       console.error(err);
-      setSubmitting(false);
       setError('Connection error. Please try again.');
+    } finally {
+      setSubmitting(false);
     }
   };
 
   return (
-    <div className="bg-primary/10 min-h-screen py-12 px-6">
-      <div className="max-w-2xl mx-auto bg-white rounded-3xl p-8 sm:p-12 shadow-xl border border-gray-100">
-        <div className="border-b border-gray-100 pb-5 mb-8">
-          <h1 className="text-3xl font-extrabold text-secondary font-serif">Write an Article</h1>
-          <p className="text-sm text-gray-500 mt-1">Publish kitchen tips, recipes secrets, or ingredients guides.</p>
-        </div>
+    <div className="py-10 px-4 sm:px-6 pb-20">
+      <div className="max-w-3xl mx-auto">
+        <Link
+          to="/resources"
+          className="inline-flex items-center gap-2 text-secondary/80 hover:text-btnColor font-semibold text-sm mb-6 transition-colors"
+        >
+          <IoArrowBackOutline className="w-4 h-4" />
+          <span>Back to resources</span>
+        </Link>
 
-        {error && (
-          <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg text-sm mb-6" role="alert">
-            <span>{error}</span>
-          </div>
-        )}
-
-        <form onSubmit={handleSubmit} className="space-y-6">
-          {/* Title */}
-          <div>
-            <label htmlFor="title" className="block text-sm font-semibold text-secondary mb-1">
-              Article Title *
-            </label>
-            <input
-              id="title"
-              type="text"
-              required
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              placeholder="e.g. Master the French Omelette"
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-btnColor focus:border-btnColor sm:text-sm text-secondary"
-            />
+        <div className="bg-white rounded-3xl p-6 sm:p-10 lg:p-12 shadow-card border border-secondary/10">
+          <div className="border-b border-gray-100 pb-6 mb-8">
+            <span className="text-btnColor text-xs font-bold uppercase tracking-widest">
+              Editorial Studio
+            </span>
+            <h1 className="text-3xl sm:text-4xl font-bold text-secondary font-serif mt-1">
+              Write a Culinary Article
+            </h1>
+            <p className="text-sm text-gray-500 mt-1.5">
+              Share kitchen techniques, ingredient guides, or cooking wisdom with the community.
+            </p>
           </div>
 
-          {/* Excerpt */}
-          <div>
-            <label htmlFor="excerpt" className="block text-sm font-semibold text-secondary mb-1">
-              Brief Excerpt *
-            </label>
-            <textarea
-              id="excerpt"
-              required
-              rows={2}
-              value={excerpt}
-              onChange={(e) => setExcerpt(e.target.value)}
-              placeholder="A short one-to-two sentence description showing on the list page..."
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-btnColor focus:border-btnColor sm:text-sm text-secondary"
-            />
-          </div>
-
-          {/* Image URL */}
-          <div>
-            <label htmlFor="imageUrl" className="block text-sm font-semibold text-secondary mb-1">
-              Image URL
-            </label>
-            <input
-              id="imageUrl"
-              type="url"
-              value={imageUrl}
-              onChange={(e) => setImageUrl(e.target.value)}
-              placeholder="https://example.com/blog-hero.jpg"
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-btnColor focus:border-btnColor sm:text-sm text-secondary"
-            />
-          </div>
-
-          {/* Full Content */}
-          <div>
-            <label htmlFor="content" className="block text-sm font-semibold text-secondary mb-1">
-              Article Body *
-            </label>
-            <textarea
-              id="content"
-              required
-              rows={8}
-              value={content}
-              onChange={(e) => setContent(e.target.value)}
-              placeholder="Write your guide content here. Supports spacing, bullets, and paragraphs..."
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-btnColor focus:border-btnColor sm:text-sm text-secondary font-light"
-            />
-          </div>
-
-          {/* Submit Button */}
-          <div className="border-t border-gray-100 pt-6">
-            <button
-              type="submit"
-              disabled={submitting}
-              className="w-full py-3 bg-btnColor text-white font-semibold rounded-lg hover:bg-opacity-95 transition-opacity disabled:opacity-50 shadow-md text-sm"
+          {error && (
+            <div
+              className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl text-sm mb-6"
+              role="alert"
             >
-              {submitting ? 'Publishing Article...' : 'Publish Article'}
-            </button>
-          </div>
-        </form>
+              {error}
+            </div>
+          )}
+
+          <form onSubmit={handleSubmit} className="space-y-6">
+            <div>
+              <label htmlFor="title" className="block text-sm font-semibold text-secondary mb-1.5">
+                Article Title *
+              </label>
+              <input
+                id="title"
+                type="text"
+                required
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+                placeholder="e.g. Mastering the Classic French Omelette"
+                className="w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-btnColor/30 focus:border-btnColor text-sm text-secondary"
+              />
+            </div>
+
+            <div>
+              <label htmlFor="excerpt" className="block text-sm font-semibold text-secondary mb-1.5">
+                Brief Excerpt *
+              </label>
+              <textarea
+                id="excerpt"
+                required
+                rows={2}
+                value={excerpt}
+                onChange={(e) => setExcerpt(e.target.value)}
+                placeholder="A concise one-to-two sentence summary shown on the resources feed..."
+                className="w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-btnColor/30 focus:border-btnColor text-sm text-secondary"
+              />
+            </div>
+
+            <div>
+              <label htmlFor="imageUrl" className="block text-sm font-semibold text-secondary mb-1.5">
+                Cover Image URL
+              </label>
+              <input
+                id="imageUrl"
+                type="url"
+                value={imageUrl}
+                onChange={(e) => setImageUrl(e.target.value)}
+                placeholder="https://images.unsplash.com/..."
+                className="w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-btnColor/30 focus:border-btnColor text-sm text-secondary"
+              />
+            </div>
+
+            {imageUrl.trim() && (
+              <div className="rounded-2xl overflow-hidden border border-gray-200 bg-primary/40">
+                <div className="px-4 py-2 text-xs font-semibold text-gray-500 flex items-center gap-1.5 border-b border-gray-200/70">
+                  <IoImageOutline className="w-4 h-4 text-btnColor" />
+                  <span>Cover Preview</span>
+                </div>
+                <div className="h-48 w-full">
+                  <SafeImage
+                    src={imageUrl.trim()}
+                    alt={title || 'Article cover preview'}
+                    fallbackSrc="https://images.unsplash.com/photo-1556910103-1c02745aae4d?auto=format&fit=crop&q=80&w=800"
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+              </div>
+            )}
+
+            <div>
+              <div className="flex items-center justify-between mb-1.5">
+                <label htmlFor="content" className="block text-sm font-semibold text-secondary">
+                  Article Body *
+                </label>
+                <span className="inline-flex items-center gap-1.5 text-xs text-gray-400 font-medium">
+                  <IoTimeOutline className="w-3.5 h-3.5 text-btnColor" />
+                  {wordCount} words • ~{readMinutes} min read
+                </span>
+              </div>
+              <textarea
+                id="content"
+                required
+                rows={10}
+                value={content}
+                onChange={(e) => setContent(e.target.value)}
+                placeholder="Write your article here. Use blank lines between paragraphs for readability..."
+                className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-btnColor/30 focus:border-btnColor text-sm text-secondary leading-relaxed"
+              />
+            </div>
+
+            <div className="border-t border-gray-100 pt-6 flex flex-col-reverse sm:flex-row items-center justify-end gap-3">
+              <Link
+                to="/resources"
+                className="w-full sm:w-auto text-center px-6 py-3 rounded-xl text-sm font-semibold text-secondary bg-gray-100 hover:bg-gray-200 transition-colors"
+              >
+                Cancel
+              </Link>
+              <button
+                type="submit"
+                disabled={submitting}
+                className="w-full sm:w-auto px-8 py-3 bg-btnColor hover:bg-btnHover text-white font-semibold rounded-xl transition-colors disabled:opacity-50 shadow-sm text-sm"
+              >
+                {submitting ? 'Publishing Article...' : 'Publish Article'}
+              </button>
+            </div>
+          </form>
+        </div>
       </div>
     </div>
   );

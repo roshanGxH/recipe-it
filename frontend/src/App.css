@@ -1,5 +1,18 @@
-@import url('https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400..700;1,400..700&display=swap');
-body{
-    font-family: 'Lora', serif;
-    background: #f9f7f3;
+/* Component-level utility refinements */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f2ede3;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(27, 38, 41, 0.22);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(156, 112, 42, 0.55);
 }

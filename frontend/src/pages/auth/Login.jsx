@@ -1,105 +1,136 @@
 import React, { useState, useContext } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { AuthContext } from '../../context/AuthContext';
+import { useToast } from '../../context/useToast';
+import AuthSplitLayout from '../../components/auth/AuthSplitLayout';
+import loginHeadChefImg from '../../assets/login-headchef.jpg';
+import { IoEyeOutline, IoEyeOffOutline } from 'react-icons/io5';
 
 const Login = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
   const { login } = useContext(AuthContext);
   const navigate = useNavigate();
+  const location = useLocation();
+  const toast = useToast();
+
+  const redirectTo = location.state?.from || '/';
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
-    
-    if (!email || !password) {
-      setError('Please fill in all fields.');
+
+    if (!email.trim() || !password) {
+      setError('Please enter both your email and password.');
       return;
     }
 
     setSubmitting(true);
-    const result = await login(email, password);
+    const result = await login(email.trim(), password);
     setSubmitting(false);
 
     if (result.success) {
-      navigate('/');
+      toast.success('Welcome back to the kitchen, Chef!');
+      navigate(redirectTo, { replace: true });
     } else {
-      setError(result.message || 'Failed to login. Please check credentials.');
+      setError(result.message || 'Invalid email or password.');
     }
   };
 
   return (
-    <div className="min-h-[calc(100vh-4rem)] flex items-center justify-center bg-primary/20 px-4 py-12 sm:px-6 lg:px-8">
-      <div className="max-w-md w-full space-y-8 bg-white p-8 rounded-2xl shadow-xl border border-gray-100">
-        <div>
-          <h2 className="mt-2 text-center text-3xl font-extrabold text-secondary">
-            Welcome Back!
-          </h2>
-          <p className="mt-2 text-center text-sm text-gray-500">
-            Or{' '}
-            <Link to="/signup" className="font-semibold text-btnColor hover:underline">
-              create a new account
-            </Link>
-          </p>
+    <AuthSplitLayout
+      title="Welcome Back, Chef"
+      subtitle="Step back behind the pass—your kitchen brigade is ready."
+      switchPrompt={
+        <>
+          New to Recipe-It?{' '}
+          <Link
+            to="/signup"
+            state={location.state}
+            className="font-semibold text-btnColor hover:underline"
+          >
+            Start as a fresher cook
+          </Link>
+        </>
+      }
+      badgeText="Chief Cook • Kitchen Brigade"
+      storyTitle="The Kitchen Awaits Its Chief"
+      storyDescription="From your very first apron to leading the pass—sign in to share signature dishes, refine recipes, and inspire fellow cooks."
+      illustrationSrc={loginHeadChefImg}
+      illustrationAlt="A woman who has become the head chef standing proudly at the kitchen island while fellow cooks clap and welcome her"
+      illustrationSide="right"
+    >
+      {error && (
+        <div
+          className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl text-sm mb-6"
+          role="alert"
+        >
+          {error}
         </div>
-        
-        {error && (
-          <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg text-sm" role="alert">
-            <span className="block sm:inline">{error}</span>
-          </div>
-        )}
+      )}
 
-        <form className="mt-8 space-y-6" onSubmit={handleSubmit}>
-          <div className="rounded-md shadow-xs space-y-4">
-            <div>
-              <label htmlFor="email-address" className="block text-sm font-medium text-secondary mb-1">
-                Email Address
-              </label>
-              <input
-                id="email-address"
-                name="email"
-                type="email"
-                autoComplete="email"
-                required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                className="appearance-none rounded-lg relative block w-full px-3 py-2.5 border border-gray-300 placeholder-gray-400 text-secondary focus:outline-none focus:ring-btnColor focus:border-btnColor focus:z-10 sm:text-sm"
-                placeholder="you@example.com"
-              />
-            </div>
-            <div>
-              <label htmlFor="password" className="block text-sm font-medium text-secondary mb-1">
-                Password
-              </label>
-              <input
-                id="password"
-                name="password"
-                type="password"
-                autoComplete="current-password"
-                required
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className="appearance-none rounded-lg relative block w-full px-3 py-2.5 border border-gray-300 placeholder-gray-400 text-secondary focus:outline-none focus:ring-btnColor focus:border-btnColor focus:z-10 sm:text-sm"
-                placeholder="••••••••"
-              />
-            </div>
-          </div>
+      <form className="space-y-5" onSubmit={handleSubmit}>
+        <div>
+          <label htmlFor="email-address" className="block text-sm font-semibold text-secondary mb-1.5">
+            Email Address
+          </label>
+          <input
+            id="email-address"
+            name="email"
+            type="email"
+            autoComplete="email"
+            required
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            className="w-full px-4 py-2.5 border border-gray-200 rounded-xl placeholder-gray-400 text-secondary focus:outline-none focus:ring-2 focus:ring-btnColor/30 focus:border-btnColor text-sm"
+            placeholder="chef@recipeit.com"
+          />
+        </div>
 
-          <div>
+        <div>
+          <label htmlFor="password" className="block text-sm font-semibold text-secondary mb-1.5">
+            Password
+          </label>
+          <div className="relative">
+            <input
+              id="password"
+              name="password"
+              type={showPassword ? 'text' : 'password'}
+              autoComplete="current-password"
+              required
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              className="w-full px-4 py-2.5 pr-11 border border-gray-200 rounded-xl placeholder-gray-400 text-secondary focus:outline-none focus:ring-2 focus:ring-btnColor/30 focus:border-btnColor text-sm"
+              placeholder="Enter your password"
+            />
             <button
-              type="submit"
-              disabled={submitting}
-              className="group relative w-full flex justify-center py-2.5 px-4 border border-transparent text-sm font-medium rounded-lg text-white bg-btnColor hover:bg-opacity-95 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-btnColor disabled:opacity-50 transition-colors shadow-md"
+              type="button"
+              onClick={() => setShowPassword((prev) => !prev)}
+              aria-label={showPassword ? 'Hide password' : 'Show password'}
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-secondary p-1"
             >
-              {submitting ? 'Signing in...' : 'Sign In'}
+              {showPassword ? (
+                <IoEyeOffOutline className="w-4 h-4" />
+              ) : (
+                <IoEyeOutline className="w-4 h-4" />
+              )}
             </button>
           </div>
-        </form>
-      </div>
-    </div>
+        </div>
+
+        <button
+          type="submit"
+          disabled={submitting}
+          className="w-full py-3 px-4 rounded-xl text-sm font-semibold text-white bg-btnColor hover:bg-btnHover focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-btnColor disabled:opacity-50 transition-colors shadow-sm"
+        >
+          {submitting ? 'Entering Kitchen...' : 'Sign In as Chef'}
+        </button>
+      </form>
+    </AuthSplitLayout>
   );
 };
 
