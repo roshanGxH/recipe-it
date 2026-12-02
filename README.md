@@ -1,6 +1,6 @@
-# Recipe-It - Modern MERN Stack Culinary Platform
+# Veggify - Modern MERN Stack Culinary Platform
 
-**Recipe-It** is a full-stack recipe discovery, blog sharing, and AI-powered culinary companion application. It features a complete Express + MongoDB backend and a responsive Vite + React frontend.
+**Veggify** is a full-stack recipe discovery, blog sharing, and AI-powered culinary companion application. It features a complete Express + MongoDB backend and a responsive Vite + React frontend.
 
 ## 🌟 Key Features
 
