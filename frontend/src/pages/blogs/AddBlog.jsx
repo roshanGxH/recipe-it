@@ -3,6 +3,7 @@ import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { AuthContext } from '../../context/AuthContext';
 import { useToast } from '../../context/useToast';
 import SafeImage from '../../components/ui/SafeImage';
+import { parseApiResponse } from '../../utils/api';
 import { IoArrowBackOutline, IoImageOutline, IoTimeOutline } from 'react-icons/io5';
 
 const AddBlog = () => {
@@ -53,7 +54,7 @@ const AddBlog = () => {
         }),
       });
 
-      const data = await response.json();
+      const data = await parseApiResponse(response);
       if (data.success) {
         toast.success('Article published to Culinary Resources!');
         navigate('/resources');

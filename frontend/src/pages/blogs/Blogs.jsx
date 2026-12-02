@@ -2,6 +2,7 @@ import React, { useState, useEffect, useContext, useMemo, useCallback } from 're
 import { Link } from 'react-router-dom';
 import { AuthContext } from '../../context/AuthContext';
 import SafeImage from '../../components/ui/SafeImage';
+import { parseApiResponse } from '../../utils/api';
 import {
   IoBookOutline,
   IoSearchOutline,
@@ -30,7 +31,7 @@ const Blogs = () => {
     setError('');
     try {
       const response = await fetch(`${API_URL}/blogs`);
-      const data = await response.json();
+      const data = await parseApiResponse(response);
       if (data.success) {
         setBlogs(data.data || []);
       } else {
@@ -79,10 +80,6 @@ const Blogs = () => {
       <section className="relative bg-secondary text-white py-16 px-6 sm:px-12 text-center overflow-hidden">
         <div className="absolute inset-0 bg-radial-warm pointer-events-none" />
         <div className="relative max-w-3xl mx-auto space-y-5">
-          <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 border border-white/15 text-btnLight uppercase tracking-widest text-xs font-semibold">
-            <IoBookOutline className="w-3.5 h-3.5" />
-            <span>Kitchen Knowledge & Guides</span>
-          </span>
           <h1 className="text-4xl sm:text-5xl font-bold font-serif">Culinary Blogs & Guides</h1>
           <p className="text-gray-300 text-base sm:text-lg max-w-xl mx-auto leading-relaxed">
             Technique deep-dives, ingredient spotlights, and kitchen craft written by our community.

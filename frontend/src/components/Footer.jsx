@@ -9,7 +9,7 @@ const Footer = () => {
   const { user } = useContext(AuthContext);
 
   return (
-    <footer className="bg-secondary text-white border-t border-white/10 mt-auto no-print">
+    <footer className="relative z-10 bg-secondary text-white border-t border-white/10 mt-auto no-print">
       <div className="max-w-7xl mx-auto px-6 lg:px-10 py-12">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-10">
           {/* Brand */}

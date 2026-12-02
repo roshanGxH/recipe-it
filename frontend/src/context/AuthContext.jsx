@@ -1,4 +1,5 @@
 import React, { createContext, useState, useEffect } from 'react';
+import { parseApiResponse } from '../utils/api';
 
 export const AuthContext = createContext();
 
@@ -25,11 +26,11 @@ export const AuthProvider = ({ children }) => {
           }
         });
 
-        const data = await response.json();
+        const data = await parseApiResponse(response);
 
         if (data.success) {
           setUser(data.user);
-        } else {
+        } else if (response.status === 401) {
           // Token expired or invalid
           localStorage.removeItem('token');
           setToken(null);
@@ -55,7 +56,7 @@ export const AuthProvider = ({ children }) => {
         body: JSON.stringify({ email, password })
       });
 
-      const data = await response.json();
+      const data = await parseApiResponse(response);
 
       if (data.success) {
         localStorage.setItem('token', data.token);
@@ -80,7 +81,7 @@ export const AuthProvider = ({ children }) => {
         body: JSON.stringify({ username, email, password })
       });
 
-      const data = await response.json();
+      const data = await parseApiResponse(response);
 
       if (data.success) {
         localStorage.setItem('token', data.token);

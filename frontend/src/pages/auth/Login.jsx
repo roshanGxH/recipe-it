@@ -57,7 +57,6 @@ const Login = () => {
           </Link>
         </>
       }
-      badgeText="Chief Cook • Kitchen Brigade"
       storyTitle="The Kitchen Awaits Its Chief"
       storyDescription="From your very first apron to leading the pass—sign in to share signature dishes, refine recipes, and inspire fellow cooks."
       illustrationSrc={loginHeadChefImg}

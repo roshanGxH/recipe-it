@@ -3,6 +3,7 @@ import { useNavigate, useParams, useLocation, Link } from 'react-router-dom';
 import { AuthContext } from '../../context/AuthContext';
 import { useToast } from '../../context/useToast';
 import SafeImage from '../../components/ui/SafeImage';
+import { parseApiResponse } from '../../utils/api';
 import {
   IoAddOutline,
   IoTrashOutline,
@@ -59,7 +60,7 @@ const AddRecipe = () => {
     const loadRecipe = async () => {
       try {
         const res = await fetch(`${API_URL}/recipes/${id}`);
-        const data = await res.json();
+        const data = await parseApiResponse(res);
         if (!data.success) {
           setError(data.message || 'Recipe not found.');
           return;
@@ -181,7 +182,7 @@ const AddRecipe = () => {
         }),
       });
 
-      const data = await response.json();
+      const data = await parseApiResponse(response);
       if (data.success) {
         toast.success(isEditMode ? 'Recipe updated!' : 'Recipe published!');
         navigate(`/recipes/${data.data._id}`);

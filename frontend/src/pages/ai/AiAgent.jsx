@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { AuthContext } from '../../context/AuthContext';
 import { useToast } from '../../context/useToast';
 import SafeImage from '../../components/ui/SafeImage';
+import { parseApiResponse } from '../../utils/api';
 import {
   IoAddOutline,
   IoCloseOutline,
@@ -402,7 +403,7 @@ const AiAgent = () => {
         body: JSON.stringify({ ingredients: selectedIngredients }),
       });
 
-      const data = await response.json();
+      const data = await parseApiResponse(response);
       if (data.success && Array.isArray(data.data)) {
         setRecipes(data.data);
         setShowOutput(true);
@@ -446,10 +447,6 @@ const AiAgent = () => {
       <section className="relative bg-secondary text-white py-14 px-6 text-center overflow-hidden">
         <div className="absolute inset-0 bg-radial-warm pointer-events-none" />
         <div className="relative max-w-2xl mx-auto space-y-3">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 border border-white/15 text-btnLight text-xs font-bold uppercase tracking-widest">
-            <LuChefHat className="w-4 h-4" />
-            <span>AI Culinary Studio</span>
-          </div>
           <h1 className="text-3xl sm:text-5xl font-bold font-serif">Turn Your Pantry Into Dinner</h1>
           <p className="text-gray-300 text-sm sm:text-base max-w-lg mx-auto leading-relaxed">
             Tell our AI Chef what ingredients you have on hand (supports English & common Hindi

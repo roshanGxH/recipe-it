@@ -4,6 +4,7 @@ import { AuthContext } from '../../context/AuthContext';
 import { useToast } from '../../context/useToast';
 import SafeImage from '../../components/ui/SafeImage';
 import ConfirmModal from '../../components/ui/ConfirmModal';
+import { parseApiResponse } from '../../utils/api';
 import {
   IoArrowBackOutline,
   IoTimeOutline,
@@ -41,7 +42,7 @@ const RecipeDetail = () => {
       setError('');
       try {
         const response = await fetch(`${API_URL}/recipes/${id}`);
-        const data = await response.json();
+        const data = await parseApiResponse(response);
 
         if (data.success) {
           setRecipe(data.data);
@@ -91,7 +92,7 @@ const RecipeDetail = () => {
           Authorization: `Bearer ${token}`,
         },
       });
-      const data = await response.json();
+      const data = await parseApiResponse(response);
       if (data.success) {
         toast.success('Recipe deleted.');
         navigate('/');

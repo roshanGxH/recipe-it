@@ -78,7 +78,6 @@ const Signup = () => {
           </Link>
         </>
       }
-      badgeText="Day One • Welcome Apprentice"
       storyTitle="Every Great Chef Starts Fresh"
       storyDescription="Bring your notebook, curiosity, and favorite flavors—our kitchen community is ready to welcome you and cook alongside you."
       illustrationSrc={signupWelcomeImg}

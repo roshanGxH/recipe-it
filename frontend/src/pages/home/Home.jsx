@@ -4,6 +4,7 @@ import { AuthContext } from '../../context/AuthContext';
 import { useToast } from '../../context/useToast';
 import SafeImage from '../../components/ui/SafeImage';
 import ConfirmModal from '../../components/ui/ConfirmModal';
+import { parseApiResponse } from '../../utils/api';
 import {
   IoSearchOutline,
   IoCloseOutline,
@@ -72,7 +73,7 @@ const Home = () => {
         }
 
         const response = await fetch(url.toString());
-        const data = await response.json();
+        const data = await parseApiResponse(response);
 
         if (data.success) {
           setRecipes(data.data || []);
@@ -131,7 +132,7 @@ const Home = () => {
           Authorization: `Bearer ${token}`,
         },
       });
-      const data = await response.json();
+      const data = await parseApiResponse(response);
       if (data.success) {
         setRecipes((prev) => prev.filter((r) => r._id !== deleteTarget._id));
         toast.success(`"${deleteTarget.title}" was deleted.`);
@@ -161,11 +162,6 @@ const Home = () => {
         />
 
         <div className="relative max-w-4xl mx-auto px-6 py-16 sm:py-20 text-center">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 border border-white/15 text-xs font-semibold tracking-wider uppercase text-btnLight mb-6">
-            <IoRestaurantOutline className="w-3.5 h-3.5" />
-            <span>Curated Kitchen Collection</span>
-          </div>
-
           <h1 className="text-4xl sm:text-5xl md:text-6xl font-bold font-serif leading-[1.12] tracking-tight text-white">
             Unleash Your <span className="text-btnLight italic font-normal">Inner Chef</span>
           </h1>
